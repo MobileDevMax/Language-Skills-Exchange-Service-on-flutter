@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(LanguageExchangeApp());
+
+class LanguageExchangeApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Language Skills Exchange Service',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: LanguageExchangeHomePage(),
+    );
+  }
+}
+
+class LanguageExchangeHomePage extends StatefulWidget {
+  @override
+  _LanguageExchangeHomePageState createState() => _LanguageExchangeHomePageState();
+}
+
+class _LanguageExchangeHomePageState extends State<LanguageExchangeHomePage> {
+  final List<Map<String, String>> _users = [];
+  final _nameController = TextEditingController();
+  String _nativeLanguage = 'English';
+  String _learningLanguage = 'Spanish';
+
+  final List<String> _languages = ['English', 'Spanish', 'French', 'German'];
+
+  void _addUser() {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) return;
+
+    setState(() {
+      _users.add({
+        'name': name,
+        'native': _nativeLanguage,
+        'learning': _learningLanguage,
+      });
+      _nameController.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Language Skills Exchange'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _nameController,
+              decoration: InputDecoration(labelText: 'Name'),
+            ),
+            SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: _nativeLanguage,
+                    decoration: InputDecoration(labelText: 'Your language'),
+                    items: _languages
+                        .map((lang) => DropdownMenuItem(value: lang, child: Text(lang)))
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _nativeLanguage = value!;
+                      });
+                    },
+                  ),
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: _learningLanguage,
+                    decoration: InputDecoration(labelText: 'Language to learn'),
+                    items: _languages
+                        .where((lang) => lang != _nativeLanguage)
+                        .map((lang) => DropdownMenuItem(value: lang, child: Text(lang)))
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _learningLanguage = value!;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: _addUser,
+              child: Text('Add Participant'),
+            ),
+            SizedBox(height: 16),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _users.length,
+                itemBuilder: (context, index) {
+                  final user = _users[index];
+                  return ListTile(
+                    title: Text(user['name']!),
+                    subtitle: Text(
+                        'Speaks: ${user['native']}, Learning: ${user['learning']}'),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
